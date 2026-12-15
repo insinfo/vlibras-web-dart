@@ -129,9 +129,7 @@ void runPlayerBridge(
 }
 
 void _post(String event, [Object? data]) {
-  final parent = web.window.parent;
-  if (parent == null) return;
-  parent.postMessage(
+  postToParent(
       {'type': MessageTypes.unityEvent, 'event': event, 'data': data}.jsify(),
-      '*'.toJS);
+      '*');
 }

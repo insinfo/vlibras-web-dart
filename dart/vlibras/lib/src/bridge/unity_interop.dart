@@ -27,7 +27,18 @@ extension type UnityLoader._(JSObject _) implements JSObject {
 }
 
 extension type UnitySystemInfo._(JSObject _) implements JSObject {
-  external bool get hasWebGL;
+  /// O loader do Unity 2018 guarda aqui a versão do WebGL (0, 1 ou 2), não
+  /// um booleano; versões antigas usavam `true`/`false`.
+  @JS('hasWebGL')
+  external JSAny? get _hasWebGL;
+
+  bool get hasWebGL {
+    final v = _hasWebGL;
+    if (v == null) return false;
+    if (v.isA<JSBoolean>()) return (v as JSBoolean).toDart;
+    if (v.isA<JSNumber>()) return (v as JSNumber).toDartDouble > 0;
+    return false;
+  }
 }
 
 extension type UnityInstantiateOptions._(JSObject _) implements JSObject {
@@ -53,6 +64,15 @@ extension type UnityModule._(JSObject _) implements JSObject {
   external void pauseMainLoop();
   external void resumeMainLoop();
 }
+
+/// `window.parent.postMessage(message, targetOrigin)` sem trazer a janela
+/// pai para o Dart: ela é de outro realm e falha na checagem de tipo de
+/// `JSObject` do dart2js (`window.parent` tipado como `Window?`).
+@JS('parent.postMessage')
+external void _parentPostMessage(JSAny? message, JSString targetOrigin);
+
+void postToParent(JSAny? message, String targetOrigin) =>
+    _parentPostMessage(message, targetOrigin.toJS);
 
 /// Cria as opções do `instantiate` a partir de funções Dart.
 UnityInstantiateOptions unityOptions({

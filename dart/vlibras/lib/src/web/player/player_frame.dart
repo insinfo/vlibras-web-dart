@@ -3,6 +3,7 @@
 
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
@@ -12,6 +13,16 @@ import '../../core/player/player_controller.dart';
 import '../../core/player/protocol.dart';
 import '../../core/reactive.dart';
 import '../dom/listeners.dart';
+
+/// Janela de outro realm (o documento do iframe) vista só como `JSAny`.
+///
+/// Tipar `contentWindow` ou `MessageEvent.source` como `Window` faz o
+/// dart2js conferir o tipo, e um objeto de outro realm reprova nessa
+/// checagem (`type '...' is not a subtype of type '...'`). Aqui não há cast
+/// nenhum: o valor é guardado e comparado como veio do navegador.
+extension type _ForeignWindow(JSAny _) {
+  external void postMessage(JSAny? message, JSString targetOrigin);
+}
 
 /// Resultado da sondagem do servidor do player.
 enum PlayerProbeResult { ok, unavailable, unknown }
@@ -117,14 +128,26 @@ class PlayerFrame {
         return;
       }
       element.src = url.toString();
-      // Sem `on_load_player` dentro do prazo, assume que travou (um 503 que
-      // o CORS não deixou ler, por exemplo) e tenta de novo.
+      // Sem `on_load_player` nem progresso dentro do prazo, assume que
+      // travou (um 503 que o CORS não deixou ler, por exemplo) e tenta de
+      // novo. Diferente do original, cada `update_progress` rearma o prazo:
+      // em máquina lenta (ou WebGL por software) o Unity passa dos 8 s
+      // carregando, e recarregar o iframe só recomeçaria do zero.
       final wait = backoff(_retryCount, stuckLoadBase, stuckLoadMax);
-      attempt.add(registry.timer(wait, () {
-        if (controller.state.isLoaded.value) return;
-        _retryCount++;
-        _startAttempt();
-      }));
+      Unsubscribe? stuck;
+      void arm() {
+        stuck?.call();
+        stuck = registry.timer(wait, () {
+          if (controller.state.isLoaded.value) return;
+          _retryCount++;
+          _startAttempt();
+        });
+      }
+
+      arm();
+      attempt
+        ..add(() => stuck?.call())
+        ..watch([controller.state.progress], arm, immediate: false);
     }));
   }
 
@@ -157,19 +180,22 @@ class PlayerFrame {
 
   void _post(Map<String, Object?> message) {
     if (_disposed) return;
-    final win = element.contentWindow;
+    final win = _childWindow;
     if (win == null) return;
     try {
-      win.postMessage(message.jsify(), targetOrigin.toJS);
+      _ForeignWindow(win).postMessage(message.jsify(), targetOrigin.toJS);
     } catch (_) {
       // Janela do iframe navegando ou já descarregada.
     }
   }
 
+  JSAny? get _childWindow =>
+      (element as JSObject).getProperty<JSAny?>('contentWindow'.toJS);
+
   void _onMessage(web.MessageEvent event) {
     if (_disposed) return;
-    final source = event.source;
-    final win = element.contentWindow;
+    final source = (event as JSObject).getProperty<JSAny?>('source'.toJS);
+    final win = _childWindow;
     if (source == null || win == null || !source.strictEquals(win).toDart) {
       return;
     }
