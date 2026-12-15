@@ -27,17 +27,17 @@ jobs:
       run:
         working-directory: dart/vlibras
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Mesma versão usada no desenvolvimento; o pubspec exige ^3.6.0.
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.6.2
 
-      - uses: browser-actions/setup-chrome@v1
-        id: chrome
-        with:
-          chrome-version: stable
+      # Chrome do próprio runner (google-chrome): o Chromium do
+      # browser-actions/setup-chrome aborta por causa do sandbox SUID.
+      - name: versão do Chrome
+        run: google-chrome --version
 
       - name: dart pub get
         run: dart pub get
@@ -53,13 +53,9 @@ jobs:
 
       - name: testes no Chrome (dart2js)
         run: dart test -p chrome
-        env:
-          CHROME_EXECUTABLE: ${{ steps.chrome.outputs.chrome-path }}
 
       - name: testes no Chrome (dart2wasm)
         run: dart test -p chrome -c dart2wasm
-        env:
-          CHROME_EXECUTABLE: ${{ steps.chrome.outputs.chrome-path }}
 
       - name: compila o exemplo (dart2js)
         run: dart compile js -O2 -o build/example/main.dart.js example/web/main.dart
