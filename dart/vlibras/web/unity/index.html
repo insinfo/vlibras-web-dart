@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+  Página do player Unity do VLibras, versão do port em Dart.
+  Obra derivada de public/unity/index.html (VLibras Web Browsers, LGPL-3.0).
+  O tool/build_assets.dart troca __APP_VERSION__ pela versão dos assets.
+-->
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <title>Unity WebGL Player | Vlibras</title>
+    <meta name="referrer" content="no-referrer" />
+    <!-- Origens que podem comandar o player; vazio aceita qualquer uma. -->
+    <meta name="vlibras-allowed-origins" content="" />
+    <meta name="vlibras-manifest" content="playerweb.json?v=__APP_VERSION__" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      #gameContainer {
+        width: 100vw;
+        height: 100vh;
+        background-color: transparent !important;
+      }
+      canvas {
+        width: 100% !important;
+        height: 100% !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="gameContainer"></div>
+
+    <script src="unity-loader.js"></script>
+    <script defer src="vlibras_player_bridge.js?v=__APP_VERSION__"></script>
+  </body>
+</html>
