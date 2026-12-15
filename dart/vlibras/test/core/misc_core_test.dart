@@ -69,8 +69,8 @@ void main() {
   });
 
   group('analytics', () {
-    AnalyticsContext ctx() =>
-        const AnalyticsContext(host: 'portal.local', origin: 'https://portal.local/');
+    AnalyticsContext ctx() => const AnalyticsContext(
+        host: 'portal.local', origin: 'https://portal.local/');
 
     test('desligado nao envia nada nem pede consentimento', () {
       final t = FakeTransport();

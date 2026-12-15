@@ -255,10 +255,11 @@ class VLibrasApiClient {
   Future<ApiResult<T>> _getJson<T>(
       Uri uri, T Function(Object? json) parse) async {
     try {
-      final response = await transport.send(
-          HttpRequestData(method: 'GET', uri: uri, timeout: timeout));
+      final response = await transport
+          .send(HttpRequestData(method: 'GET', uri: uri, timeout: timeout));
       if (!response.ok) {
-        return ApiFailure(VLibrasErrorCode.signsError, 'HTTP ${response.status}');
+        return ApiFailure(
+            VLibrasErrorCode.signsError, 'HTTP ${response.status}');
       }
       if (response.body.trim().isEmpty) {
         return const ApiFailure(VLibrasErrorCode.signsEmptyError);

@@ -18,7 +18,8 @@ void main() {
   group('translate', () {
     test('envia POST JSON com o texto e devolve a glosa em texto puro',
         () async {
-      final t = FakeTransport((_) => const HttpResponseData(200, 'OLÁ BOM DIA'));
+      final t =
+          FakeTransport((_) => const HttpResponseData(200, 'OLÁ BOM DIA'));
       final r = await client(t).translate('Olá, bom dia');
       expect(r, isA<TranslationSuccess>());
       expect((r as TranslationSuccess).gloss, 'OLÁ BOM DIA');
@@ -41,7 +42,8 @@ void main() {
     test('parse da resposta', () {
       expect(VLibrasApiClient.parseTranslationBody(' X Y '), 'X Y');
       expect(VLibrasApiClient.parseTranslationBody('"X"'), 'X');
-      expect(VLibrasApiClient.parseTranslationBody('{"outro":1}'), '{"outro":1}');
+      expect(
+          VLibrasApiClient.parseTranslationBody('{"outro":1}'), '{"outro":1}');
       expect(VLibrasApiClient.parseTranslationBody(''), '');
     });
 
@@ -58,8 +60,8 @@ void main() {
     });
 
     test('timeout do transporte vira erro de timeout', () async {
-      final t = FakeTransport((_) =>
-          throw const TransportException(TransportFailureKind.timeout));
+      final t = FakeTransport(
+          (_) => throw const TransportException(TransportFailureKind.timeout));
       final r = await client(t).translate('a') as TranslationFailure;
       expect(r.code, VLibrasErrorCode.translationTimeoutError);
     });
@@ -95,7 +97,7 @@ void main() {
       final t = FakeTransport((_) => const HttpResponseData(
           200,
           '{"root":{"children":{"A":{"children":{"B":{"children":{},"end":true}},'
-              '"end":true}},"end":false}}'));
+          '"end":true}},"end":false}}'));
       final r = await client(t).fetchSigns() as ApiSuccess<SignTrie>;
       expect(r.data.searchSigns(), ['A', 'AB']);
       expect(t.requests.single.method, 'GET');
@@ -104,8 +106,8 @@ void main() {
     test('fetchCategories descarta INDEFINIDO', () async {
       final t = FakeTransport((_) => const HttpResponseData(200,
           '[{"id":2,"active":true,"name":"NÚMEROS"},{"id":1,"active":true,"name":"INDEFINIDO"}]'));
-      final r =
-          await client(t).fetchCategories() as ApiSuccess<List<DictionaryCategory>>;
+      final r = await client(t).fetchCategories()
+          as ApiSuccess<List<DictionaryCategory>>;
       expect(r.data.map((c) => c.name), ['NÚMEROS']);
       expect(t.requests.single.uri.toString(),
           'https://repositorio.vlibras.gov.br/api/tags');
@@ -121,8 +123,8 @@ void main() {
     });
 
     test('falha de rede vira erro de sinais', () async {
-      final t = FakeTransport((_) =>
-          throw const TransportException(TransportFailureKind.network));
+      final t = FakeTransport(
+          (_) => throw const TransportException(TransportFailureKind.network));
       final r = await client(t).fetchSigns() as ApiFailure<SignTrie>;
       expect(r.code, VLibrasErrorCode.signsError);
     });

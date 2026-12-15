@@ -235,8 +235,8 @@ class PlayerController {
   /// Troca para [avatar] ou, sem argumento, para o próximo da lista.
   void toggleAvatar([VLibrasAvatar? avatar]) {
     const list = VLibrasAvatar.values;
-    final next = avatar ??
-        list[(list.indexOf(state.avatar.value) + 1) % list.length];
+    final next =
+        avatar ?? list[(list.indexOf(state.avatar.value) + 1) % list.length];
     _send(UnityObjects.player, UnityMethods.setAvatar, next.id);
     state.avatar.value = next;
     _persist();

@@ -132,8 +132,7 @@ sealed class PlayerEvent {
     return null;
   }
 
-  static int? _toInt(Object? v) =>
-      v is num ? v.toInt() : int.tryParse('$v');
+  static int? _toInt(Object? v) => v is num ? v.toInt() : int.tryParse('$v');
 }
 
 final class PlayerLoadedEvent extends PlayerEvent {
@@ -198,5 +197,6 @@ final class PlayerErrorEvent extends PlayerEvent {
 /// Espera exponencial limitada (`getBackoff`).
 Duration backoff(int attempt, Duration base, Duration max) {
   final ms = base.inMilliseconds * (1 << attempt.clamp(0, 20));
-  return Duration(milliseconds: ms > max.inMilliseconds ? max.inMilliseconds : ms);
+  return Duration(
+      milliseconds: ms > max.inMilliseconds ? max.inMilliseconds : ms);
 }

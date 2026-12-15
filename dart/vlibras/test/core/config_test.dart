@@ -29,7 +29,8 @@ void main() {
           '/static/vlibras/assets/icons/x.webp');
       expect(c.asset('/images/flags/BR.webp').toString(),
           '/static/vlibras/assets/images/flags/BR.webp');
-      expect(c.resolvedPlayerUrl.toString(), '/static/vlibras/unity/index.html');
+      expect(
+          c.resolvedPlayerUrl.toString(), '/static/vlibras/unity/index.html');
     });
 
     test('playerUrl explicito prevalece', () {
@@ -92,7 +93,9 @@ void main() {
     test('opt-in exige token', () {
       expect(VLibrasAnalytics.postHog(projectToken: ' ').enabled, isFalse);
       final a = VLibrasAnalytics.postHog(
-          projectToken: 'phc_x', samplingRate: 3, host: Uri.parse('https://ph.local'));
+          projectToken: 'phc_x',
+          samplingRate: 3,
+          host: Uri.parse('https://ph.local'));
       expect(a.enabled, isTrue);
       expect(a.samplingRate, 1.0);
       expect(a.host.host, 'ph.local');

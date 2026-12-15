@@ -163,9 +163,8 @@ Map<String, VerbGroup> groupVerbs(List<String> signs) {
   final acc = <String, VerbGroup>{};
   for (final sign in signs) {
     final match = verbRegex.firstMatch(sign);
-    final baseVerb = sign.contains('&')
-        ? sign.split('&').first
-        : (match?.group(2) ?? sign);
+    final baseVerb =
+        sign.contains('&') ? sign.split('&').first : (match?.group(2) ?? sign);
     acc.putIfAbsent(baseVerb, VerbGroup.new);
 
     if (sign.contains('&')) {

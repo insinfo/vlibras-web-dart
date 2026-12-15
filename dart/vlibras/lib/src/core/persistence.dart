@@ -146,7 +146,8 @@ class PreferenceStore {
   /// [fallbackStorage] é o `localStorage` quando a configuração não traz um
   /// armazenamento próprio.
   PreferenceStore(this.options, {KeyValueStorage? fallbackStorage})
-      : _storage = options.enabled ? (options.storage ?? fallbackStorage) : null;
+      : _storage =
+            options.enabled ? (options.storage ?? fallbackStorage) : null;
 
   bool get isEnabled => _storage != null;
 

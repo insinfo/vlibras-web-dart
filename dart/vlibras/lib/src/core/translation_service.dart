@@ -98,8 +98,8 @@ class TranslationService {
     }
   }
 
-  Future<_Outcome> _run(String text, TranslationSource source,
-      bool showTranslating,
+  Future<_Outcome> _run(
+      String text, TranslationSource source, bool showTranslating,
       {required bool stopFirst}) async {
     final allowed = await _authorize(text, source);
     if (allowed == null) {

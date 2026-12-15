@@ -21,14 +21,19 @@ class FakeEl implements ExclusionTarget {
   final FakeEl? parent;
 
   FakeEl(this.tagName,
-      {this.id = '', this.classes = const {}, this.attributes = const {}, this.parent});
+      {this.id = '',
+      this.classes = const {},
+      this.attributes = const {},
+      this.parent});
 
   @override
   bool hasClass(String className) => classes.contains(className);
 
   @override
   bool matchesSelector(String selector) {
-    if (selector.startsWith('.')) return classes.contains(selector.substring(1));
+    if (selector.startsWith('.')) {
+      return classes.contains(selector.substring(1));
+    }
     if (selector.startsWith('#')) return id == selector.substring(1);
     if (selector.startsWith('[') && selector.endsWith(']')) {
       return attributes.contains(selector.substring(1, selector.length - 1));
@@ -77,8 +82,8 @@ void main() {
 
     test('predicado e chamado no elemento e nos ancestrais', () {
       final visited = <String>[];
-      final rules = ExclusionRules<FakeEl>(const VLibrasExclusion(),
-          predicate: (el) {
+      final rules =
+          ExclusionRules<FakeEl>(const VLibrasExclusion(), predicate: (el) {
         visited.add(el.tagName);
         return el.id == 'cpf';
       });
@@ -111,7 +116,8 @@ void main() {
 
   group('TranslationGate', () {
     test('normaliza espacos', () async {
-      final d = await const TranslationGate(null).check('  Olá,\n\n bom   dia ');
+      final d =
+          await const TranslationGate(null).check('  Olá,\n\n bom   dia ');
       expect((d as GateAllow).text, 'Olá, bom dia');
     });
 
@@ -153,7 +159,8 @@ void main() {
           state: PlayerState(), config: config, send: commands.add);
       return TranslationService(
         gate: TranslationGate(hook),
-        api: VLibrasApiClient(transport: transport, endpoints: config.endpoints),
+        api:
+            VLibrasApiClient(transport: transport, endpoints: config.endpoints),
         events: hub,
         widget: WidgetState(),
         player: player,
