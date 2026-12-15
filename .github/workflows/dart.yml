@@ -1,0 +1,74 @@
+# CI do port em Dart (dart/vlibras). Não interfere nos workflows do upstream.
+name: dart
+
+on:
+  push:
+    branches: [dart-port]
+    paths:
+      - "dart/**"
+      - ".github/workflows/dart.yml"
+  pull_request:
+    paths:
+      - "dart/**"
+      - ".github/workflows/dart.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dart-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vlibras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: dart/vlibras
+    steps:
+      - uses: actions/checkout@v4
+
+      # Mesma versão usada no desenvolvimento; o pubspec exige ^3.6.0.
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.6.2
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+        with:
+          chrome-version: stable
+
+      - name: dart pub get
+        run: dart pub get
+
+      - name: dart format
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: dart analyze
+        run: dart analyze --fatal-infos
+
+      - name: testes na VM
+        run: dart test -p vm
+
+      - name: testes no Chrome (dart2js)
+        run: dart test -p chrome
+        env:
+          CHROME_EXECUTABLE: ${{ steps.chrome.outputs.chrome-path }}
+
+      - name: testes no Chrome (dart2wasm)
+        run: dart test -p chrome -c dart2wasm
+        env:
+          CHROME_EXECUTABLE: ${{ steps.chrome.outputs.chrome-path }}
+
+      - name: compila o exemplo (dart2js)
+        run: dart compile js -O2 -o build/example/main.dart.js example/web/main.dart
+
+      - name: compila o exemplo (dart2wasm)
+        run: dart compile wasm -o build/example/main.wasm example/web/main.dart
+
+      - name: gera os assets e compila a ponte do player
+        run: dart run tool/build_assets.dart --out build/vlibras
+
+      - name: dart pub publish --dry-run
+        run: dart pub publish --dry-run
