@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>player falso</title></head>
+<body>
+<script>
+  // Player falso dos testes: anuncia o carregamento e devolve ao pai cada
+  // comando recebido, para o teste conferir o que chegaria ao Unity.
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'unity' || d.type === 'vlibras_main_loop') {
+      parent.postMessage({ type: 'fake_player_echo', message: d }, '*');
+    }
+  });
+  parent.postMessage({ type: 'unity_event', event: 'on_load_player' }, '*');
+</script>
+</body>
+</html>

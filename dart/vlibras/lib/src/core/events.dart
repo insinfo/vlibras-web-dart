@@ -26,16 +26,25 @@ sealed class VLibrasEvent {
 final class VLibrasOpened extends VLibrasEvent {
   final bool automatic;
   const VLibrasOpened({this.automatic = false});
+
+  @override
+  String toString() => 'VLibrasOpened(automatic: $automatic)';
 }
 
 /// O painel foi fechado.
 final class VLibrasClosed extends VLibrasEvent {
   const VLibrasClosed();
+
+  @override
+  String toString() => 'VLibrasClosed()';
 }
 
 /// O player Unity terminou de carregar.
 final class VLibrasPlayerLoaded extends VLibrasEvent {
   const VLibrasPlayerLoaded();
+
+  @override
+  String toString() => 'VLibrasPlayerLoaded()';
 }
 
 /// Um texto passou pelas exclusões e pelo `beforeTranslate` e vai ser
@@ -44,6 +53,10 @@ final class VLibrasTranslationRequested extends VLibrasEvent {
   final String text;
   final TranslationSource source;
   const VLibrasTranslationRequested(this.text, this.source);
+
+  @override
+  String toString() =>
+      'VLibrasTranslationRequested(${source.name}, ${text.length} caracteres)';
 }
 
 /// O tradutor devolveu a glosa.
@@ -52,6 +65,9 @@ final class VLibrasTranslationCompleted extends VLibrasEvent {
   final String gloss;
   final TranslationSource source;
   const VLibrasTranslationCompleted(this.text, this.gloss, this.source);
+
+  @override
+  String toString() => 'VLibrasTranslationCompleted(${source.name}: $gloss)';
 }
 
 /// Um envio foi bloqueado antes de sair do navegador (elemento excluído ou
@@ -60,6 +76,10 @@ final class VLibrasTranslationBlocked extends VLibrasEvent {
   final TranslationBlockReason reason;
   final TranslationSource source;
   const VLibrasTranslationBlocked(this.reason, this.source);
+
+  @override
+  String toString() =>
+      'VLibrasTranslationBlocked(${reason.name}, ${source.name})';
 }
 
 /// Motivo de um bloqueio.
