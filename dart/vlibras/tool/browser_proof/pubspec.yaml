@@ -1,0 +1,9 @@
+name: vlibras_browser_proof
+description: Prova manual do pacote vlibras num Chrome real (fora do CI).
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  puppeteer: ^3.15.0

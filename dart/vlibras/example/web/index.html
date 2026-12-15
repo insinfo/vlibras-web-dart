@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exemplo do pacote vlibras</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    .sigiloso { background: #fde8e8; padding: .5rem; border-radius: .25rem; }
+    #log { font-family: monospace; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <h1>Exemplo do pacote <code>vlibras</code></h1>
+  <p><span id="texto-publico">Olá, bom dia</span> (clique na saudação com o painel aberto para traduzir).</p>
+
+  <p class="vlibras-ignore sigiloso" id="texto-ignorado">
+    Este parágrafo tem a classe vlibras-ignore: o texto dele nunca é enviado.
+  </p>
+  <div data-sigiloso class="sigiloso" id="texto-seletor">
+    <span>Dado excluído pelo seletor configurado [data-sigiloso].</span>
+  </div>
+  <p>CPF do exemplo, mascarado pelo beforeTranslate: 123.456.789-00.</p>
+  <form>
+    <label>Campo dentro de formulário (excluído pelo predicado) <input value="segredo"></label>
+  </form>
+
+  <!-- vlibras-ignore: com o painel aberto, o clique nestes botões não é
+       capturado para tradução e chega ao handler normalmente. -->
+  <button id="btn-open" type="button" class="vlibras-ignore">Abrir pela API</button>
+  <button id="btn-dispose" type="button" class="vlibras-ignore">Remover (dispose)</button>
+
+  <h2>Eventos</h2>
+  <ol id="log"></ol>
+
+  <script defer src="main.dart.js"></script>
+</body>
+</html>

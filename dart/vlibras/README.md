@@ -217,6 +217,10 @@ comandar o player.
 - **Pausa do laço do Unity** com o painel fechado (mensagem
   `vlibras_main_loop`, entendida só pela ponte Dart; com o player oficial
   ela é ignorada).
+- **Prazo de carregamento do player**: como no original, sem
+  `on_load_player` em 8 s (dobrando até 30 s) o iframe é recarregado; aqui
+  cada `update_progress` rearma o prazo, para não recomeçar do zero um
+  Unity que ainda está baixando em máquina lenta.
 - **Não portados**: guia rápido (tour), arrastar o painel, modo palavra a
   palavra da captura, consulta ao Wiktionary e o filtro de `console` da
   ponte original (os logs do Unity aparecem no console).
@@ -239,8 +243,17 @@ node tool/css/build_css.mjs   # requer `pnpm install` na raiz do repositório
 
 Os testes nunca chamam o tradutor real: usam um transporte falso e um
 player falso (`test/web/fake_player.html`). A prova manual num Chrome real
-(Unity carregando e "Olá, bom dia" traduzido de verdade) fica em
-`tool/browser_proof/`, fora do CI e do pacote publicado.
+fica em `tool/browser_proof/`, fora do CI e do pacote publicado. Ela abre
+o exemplo, espera o Unity carregar, confere que clicar em conteúdo excluído
+não gera requisição, traduz "Olá, bom dia" no serviço real, confere que a
+glosa chega ao player, salva uma captura e confere o `dispose`:
+
+```sh
+dart compile js -O2 -o example/web/main.dart.js example/web/main.dart
+dart run tool/build_assets.dart --out example/web/vlibras
+python -m http.server 8765 --bind 127.0.0.1 --directory example/web &
+cd tool/browser_proof && dart pub get && dart run bin/proof.dart --out /tmp/vlibras
+```
 
 ## Licença
 
