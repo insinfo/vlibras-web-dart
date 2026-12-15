@@ -1,0 +1,11 @@
+# Com .pubignore presente o pub deixa de ler o .gitignore desta pasta:
+# as entradas dele se repetem aqui.
+.dart_tool/
+build/
+pubspec.lock
+*.js.deps
+*.js.map
+example/web/main.dart.js
+example/web/vlibras/
+# Prova manual no navegador (puppeteer), fora do pacote publicado.
+tool/browser_proof/

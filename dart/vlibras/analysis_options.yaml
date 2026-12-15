@@ -6,6 +6,7 @@ analyzer:
     strict-raw-types: true
   exclude:
     - build/**
+    - tool/browser_proof/**
 
 linter:
   rules:

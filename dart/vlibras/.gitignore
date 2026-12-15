@@ -3,3 +3,7 @@ build/
 pubspec.lock
 *.js.deps
 *.js.map
+example/web/main.dart.js
+example/web/vlibras/
+tool/browser_proof/.dart_tool/
+tool/browser_proof/pubspec.lock

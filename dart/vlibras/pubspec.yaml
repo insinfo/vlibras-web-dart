@@ -1,13 +1,21 @@
 name: vlibras
 description: >-
-  Port em Dart do cliente web do VLibras (widget de tradução de português para
-  Libras). Obra derivada do VLibras Web Browsers, sob LGPL-3.0.
+  Unofficial Dart port of the VLibras web widget, which translates Brazilian
+  Portuguese into Libras (Brazilian Sign Language) with a 3D avatar.
 version: 0.1.0
-publish_to: none
-repository: https://github.com/insinfo/vlibras-web-dart
+repository: https://github.com/insinfo/vlibras-web-dart/tree/dart-port/dart/vlibras
+issue_tracker: https://github.com/insinfo/vlibras-web-dart/issues
+topics:
+  - accessibility
+  - libras
+  - sign-language
+  - web
 
 environment:
   sdk: ^3.6.0
+
+platforms:
+  web:
 
 dependencies:
   web: ^1.1.0
